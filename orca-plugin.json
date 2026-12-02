@@ -1,0 +1,113 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "ps-workbench",
+  "name": "PS Workbench",
+  "version": "1.0.0",
+  "description": "열어 둔 백준·프로그래머스 문제 탭을 기준으로 풀이 파일을 만들고 예제를 로컬에서 돌려 봅니다. 사이트에 요청을 보내거나 제출하지 않습니다. 백준 온라인 저지·프로그래머스가 제공하는 도구가 아닌 제3자 도구입니다.",
+  "author": {
+    "name": "choihjin"
+  },
+  "repository": "https://github.com/choihjin/orca-ps-workbench",
+  "engines": {
+    "orca": ">=1.4.255"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "ps-workbench",
+        "title": "PS Workbench",
+        "icon": "code",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "ps.run",
+        "title": "PS Workbench: 예제 실행",
+        "when": "workspace"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "ps.run",
+        "key": "Mod+Alt+Enter",
+        "when": "workspace"
+      }
+    ],
+    "settings": [
+      {
+        "key": "layout",
+        "title": "저장 방식",
+        "type": "string",
+        "enum": [
+          "auto",
+          "hub",
+          "simple"
+        ],
+        "enumLabels": [
+          "자동",
+          "BaekjoonHub 방식",
+          "단순 방식"
+        ],
+        "default": "auto",
+        "description": "자동: 사이트마다 따로, 백준·프로그래머스 폴더가 있으면 BaekjoonHub 방식, 없으면 단순 방식(boj/1000.cpp, programmers/42748.cpp)"
+      },
+      {
+        "key": "folder",
+        "title": "폴더",
+        "type": "string",
+        "default": "",
+        "maxLength": 200,
+        "placeholder": "비우면 처음 값",
+        "description": "작업 공간 안의 폴더. 비우면 방식의 처음 값(BaekjoonHub: 맨 위, 단순: boj와 programmers)"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ],
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/store/cover.png",
+    "alt": "PS Workbench 아이콘과 이름, 백준 문제의 실행 결과가 보이는 패널"
+  },
+  "screenshots": [
+    {
+      "path": "assets/store/1-problem.jpg",
+      "alt": "백준 1000번 탭 옆의 PS Workbench 패널. 파일 경로와 저장된 예제가 보이고 문제 페이지는 흐리게 처리됨",
+      "caption": "열어 둔 문제 탭을 따라가는 패널"
+    },
+    {
+      "path": "assets/store/2-run.jpg",
+      "alt": "풀이 파일 편집기와 1/1 통과가 표시된 패널",
+      "caption": "예제를 이 컴퓨터에서 실행"
+    },
+    {
+      "path": "assets/store/3-language.jpg",
+      "alt": "새 문제에서 언어 칸으로 Python 3을 고르고 경로가 boj/1001.py로 바뀐 패널",
+      "caption": "새 파일의 언어 고르기"
+    },
+    {
+      "path": "assets/store/4-programmers.jpg",
+      "alt": "프로그래머스 코딩테스트 연습 탭 옆의 패널. Lv. 1, 직접 넣은 예제 2개가 통과하고 각 예제에서 풀이가 출력한 내용이 보임. 문제 페이지는 흐리게 처리됨",
+      "caption": "프로그래머스 solution 함수를 직접 넣은 예제로 실행"
+    }
+  ]
+}
