@@ -2,13 +2,66 @@
 
 A sidebar panel for solving Baekjoon (BOJ) and Programmers problems inside [Orca](https://github.com/stablyai/orca). It follows the problem tab you have open, makes the solution file, and runs the samples on this computer.
 
+![PS Workbench](assets/store/cover.png)
+
 [한국어](README.ko.md)
 
 > **Good to know**
 > - Not a tool provided or run by Baekjoon Online Judge (BOJ), solved.ac or Programmers. It is a third-party tool made by an individual, not affiliated with them.
-> - **Use the samples only for studying on your computer.** Do not upload files with samples to a public repository (GitHub and the like) or redistribute them. The plugin puts a `.gitignore` in the samples folder so that git leaves them out ([Storage layout](#storage-layout)).
+> - **Use the samples only for studying on your computer.** Do not upload files with samples to a public repository (GitHub and the like) or redistribute them. The plugin puts a `.gitignore` in each problem's samples folder so that git leaves them out ([Storage layout](#storage-layout)).
 > - It never submits and sends no requests to the sites. It reads a page only from a tab you opened, when you press a button (see the table below).
 > - Run compiles and runs **your own code on this computer, with your user's access**.
+
+## Install
+
+1. In Orca's Settings → Plugins, find **PS Workbench** and install it. If it is not listed yet, choose **Add plugin → From a Git URL…** and paste `https://github.com/choihjin/orca-ps-workbench`. To pick a version, add it at the end, like `#v1.0.1`.
+2. Orca shows the access the plugin asks for ([Permissions](#permissions)). Approve it to turn the plugin on.
+3. A **PS Workbench** panel appears in the right sidebar. If it does not, press [패널 열기] (open panel) in Settings → Plugins → PS Workbench.
+4. Install the compiler or interpreter of the languages you use ([Languages](#languages)). C++ needs `brew install gcc`.
+
+## First steps
+
+### BOJ
+
+1. Open the folder that will hold your solutions as an Orca workspace. With a `백준/` folder in it, files go in BaekjoonHub's layout; otherwise in a `boj/` folder ([Storage layout](#storage-layout)).
+2. Open the problem in a tab of Orca's **built-in browser** (e.g. `https://www.acmicpc.net/problem/1000`). The panel shows its number and title.
+
+   ![The panel beside a BOJ problem tab](assets/store/1-problem.jpg)
+
+3. Pick the `언어` (language) and press **[풀기]** (Solve): the solution file is made and opened in the editor.
+
+   ![The panel of a new problem with the language picked](assets/store/3-language.jpg)
+
+4. Press **[예제 가져오기]** (Get samples) to save the tab's samples, or [+] to add one yourself.
+5. Write the solution, **save** it and press **[실행]** (Run) or `⌥⌘Enter`: each sample's result is shown.
+
+   ![The solution file and the run's results](assets/store/2-run.jpg)
+
+6. Submit on the site yourself.
+
+### Programmers
+
+1. Open a **coding-test practice** problem in Orca's built-in browser (`school.programmers.co.kr/learn/courses/30/lessons/<number>`).
+2. Press **[풀기]** (Solve) and a new file opens. In BaekjoonHub's layout (with a `프로그래머스/` folder), pick the `레벨` (level) first and press [풀기] again.
+3. **Paste the site editor's starter code under the source line** at the top of the file, and solve.
+4. Put the arguments and the result in **[예제 추가]** (Add sample), e.g. `[1, 5, 2], [[2, 5, 3]]` and `[5, 6, 3]`.
+5. Press **[실행]** (Run): what `solution` returns is compared with the result, and what the solution printed is shown as "출력" (output).
+
+   ![The panel beside a Programmers problem tab, with a run's results](assets/store/4-programmers.jpg)
+
+## When stuck
+
+| When | Then |
+|---|---|
+| The panel says "백준이나 프로그래머스 문제 탭을 여세요" (open a problem tab) | Open the problem in Orca's **built-in browser** and keep that tab in front. Tabs of other browsers such as Chrome are not seen |
+| No panel | In Settings → Plugins, check that PS Workbench is on and approved, then press [패널 열기] (open panel) |
+| "…를 찾지 못했습니다" (… not found) | Install that language's tool ([Languages](#languages)); the message says where it looked and how to install it |
+| C++ compile error about `bits/stdc++.h` | Homebrew GCC is needed, not clang (`brew install gcc`) |
+| A fix changes nothing | **Save** the file: the saved file is what runs |
+| "초기 코드를 붙여 넣은 뒤 실행하세요" (paste the starter code first, Programmers) | Paste the site editor's starter code and save |
+| "solution 함수를 찾지 못했습니다" (no solution function, Programmers) | Input/output problems cannot run here |
+| "레벨을 고르세요" (pick the level, Programmers) | Look up the problem's level on the site and pick it in the panel's `레벨` box |
+| "이미 다른 예제가 저장돼 있습니다" (other samples are saved) | Delete the files in the samples folder the message names, and press again |
 
 ## What it does
 
@@ -41,12 +94,12 @@ A sidebar panel for solving Baekjoon (BOJ) and Programmers problems inside [Orca
 | Page read on Solve | the tier of a new problem | nothing |
 
 - The default is **auto**: BaekjoonHub's layout when the workspace (or the folder you set) has a `백준/` folder, the simple one otherwise.
-- With a folder set, every path above sits under `<folder>/`. The simple layout's default folder is `boj`; BaekjoonHub's is the top of the workspace.
+- With a folder set, every path of BaekjoonHub's layout sits under `<folder>/` (e.g. `<folder>/백준/…`). In the simple layout the folder takes the place of `boj` (with `ps`, `ps/1000.cpp` and samples in `ps/samples/`). The simple layout of Programmers uses `<folder>/programmers`.
 - The settings are one for the whole plugin, so they apply to every workspace; auto decides per workspace.
 - A folder that is a file, or that passes through a symbolic link, shows a notice in the panel and nothing is made.
 - In Orca's Settings > PS Workbench you can set `저장 방식` (auto / BaekjoonHub / simple) and `폴더` (a folder inside the workspace; empty means the layout's default). Changing them moves no files.
 - BaekjoonHub's layout tells problems solved before from git commits. Without git or a commit it skips that, and everything else works.
-- At the top of the samples (`복습/예제/`, `복습/예제/프로그래머스/`, or `boj/samples/`, `programmers/samples/` in the simple layout) it makes one `.gitignore` holding `*`, so git leaves out the samples and the file itself. A `.gitignore` already there is left as it is. Apart from that it writes no settings file into your repository.
+- When samples are saved and on Run, each problem's samples folder (e.g. `복습/예제/1000/`, `boj/samples/1000/`) gets a `.gitignore` holding `*`, so git leaves out the samples and the file itself. Being right beside the samples, it holds whatever `.gitignore` sits further up. A `.gitignore` already in its place is left as it is. Apart from that it writes no settings file into your repository.
 - If samples were committed already, take them out with `git rm -r --cached 복습/예제` (or `boj/samples`, `programmers/samples`) and commit. What was pushed before stays in the history.
 
 ## Programmers
@@ -84,7 +137,7 @@ What they asked for, and where this plugin stands:
 
 | Asked | Here |
 |---|---|
-| Read only problems the user opened, only on an explicit action | reads the open tab only when you press a button or the shortcut |
+| Read only problems the user opened, only on an explicit action | the open tab's page is read only on [풀기] (Solve, a new problem's tier) and [예제 가져오기] (Get samples); the 5 s check and the shortcut look at tab addresses and titles only |
 | No crawling many problem pages, no bulk collection | none |
 | No unnecessary requests or load | sends no requests to the site |
 | Never send samples or related information to an external server or a third party | never sent |
@@ -99,7 +152,7 @@ The tier is solved.ac's information, so solved.ac's [terms](https://solved.ac/en
 - Article 15 ② says the rights to problem levels, tags and the like belong to solved.ac's operator, and ⑤ lets users use that information for non-commercial purposes, with the operator's explicit prior permission needed for commercial use. This plugin uses the tier only to name folders for personal study; using it commercially needs permission first.
 - Article 12 and the [developer terms](https://solved.ac/developer-terms) are about apps using solved.ac's API, which this plugin does not use. The [usage rules](https://solved.ac/rules) are about difficulty contributions, comments, source code ethics and events.
 
-This is a reading of the terms, not a confirmation from solved.ac's operator. If in doubt, pick the tier yourself and it is not read.
+This is a reading of the terms, not a confirmation from solved.ac's operator. The first Solve of a new problem reads the tier once. If in doubt, make the file of a new problem in BaekjoonHub's layout yourself instead of pressing Solve, and the tier is not read.
 
 Programmers' member terms (in force from 2026-05-16), article 19 ⑤ 10, forbid unauthorized copying, transmission, distribution, crawling and scraping of the site's content, information and UI. I asked Programmers about this plugin and got two answers on 2026-12-02:
 

@@ -125,7 +125,8 @@ export function createService(d: ServiceDeps): Service {
   const { files } = d
   const sites: readonly Site[] = d.sites ?? ['boj', 'programmers']
   const on = (site: Site): boolean => sites.includes(site)
-  const tabHint = `${on('programmers') ? '백준이나 프로그래머스' : '백준'} 문제 탭을 여세요.`
+  const SITE_NAMES: Record<Site, string> = { boj: '백준', programmers: '프로그래머스' }
+  const tabHint = `${sites.map((s) => SITE_NAMES[s]).join('이나 ')} 문제 탭을 여세요.`
   const offSite = (site: Site): Refused => new Refused('bad-input', `${site === 'programmers' ? '프로그래머스' : '백준'}는 이 버전에서 쓰지 않습니다.`)
   let running: { stop: AbortController; done: Promise<unknown> } | null = null
   let lastRun: RunView | null = null
@@ -143,7 +144,8 @@ export function createService(d: ServiceDeps): Service {
   // The keys BOJ had before sites stay as they were.
   const lastKey = (root: string, site: Site): string => (site === 'boj' ? `last:${root}` : `last:programmers:${root}`)
   const lastSiteKey = (root: string): string => `lastsite:${root}`
-  const levelKey = (id: string, site: Site): string => (site === 'boj' ? `level:${id}` : `plevel:${id}`)
+  // Programmers levels are only ever picked by hand; `plevel:` held levels a build that read pages may have stored.
+  const levelKey = (id: string, site: Site): string => (site === 'boj' ? `level:${id}` : `pglevel:${id}`)
   const fileKey = (root: string, id: string, site: Site): string => (site === 'boj' ? `file:${root}:${id}` : `file:${root}:programmers:${id}`)
   const LANGUAGE_KEY = 'language'
 
@@ -295,8 +297,10 @@ export function createService(d: ServiceDeps): Service {
   }
 
   const namable = (p: Problem): boolean => p.title !== null && isTitleName(toHubName(p.title))
-  const sampleNames = (saved: ReadonlyMap<string, string>): string[] =>
+  // Programmers samples are only those put in by hand (u1, u2 …); others could only have come from reading its page.
+  const sampleNames = (saved: ReadonlyMap<string, string>, site: Site = 'boj'): string[] =>
     sampleOrder([...saved.keys()].flatMap((name) => (name.endsWith('.in') ? [name.slice(0, -'.in'.length)] : [])))
+      .filter((name) => site === 'boj' || name.startsWith('u'))
 
   async function viewOf(focus: Focus, look: Look): Promise<PanelView> {
     const { resolved } = look
@@ -321,7 +325,7 @@ export function createService(d: ServiceDeps): Service {
     try {
       view.source = await sourceOf(focus, layout, problem, language)
       const saved = await files.listSamples(focus.root, layout, problem.id)
-      view.samples = sampleNames(saved).map((name): SampleView => ({ name, hasOutput: saved.has(`${name}.out`) }))
+      view.samples = sampleNames(saved, problem.site).map((name): SampleView => ({ name, hasOutput: saved.has(`${name}.out`) }))
     } catch (error) {
       // One problem's files: the panel, and so every other problem, stays usable.
       view.issue = asFailure(error).message
@@ -373,8 +377,8 @@ export function createService(d: ServiceDeps): Service {
   }
 
   // Each sample of a problem, as the runner of its site takes it.
-  const samplesOf = (saved: ReadonlyMap<string, string>): SampleInput[] =>
-    sampleNames(saved).map((name) => ({ name, input: saved.get(`${name}.in`) ?? '', expected: saved.get(`${name}.out`) ?? null }))
+  const samplesOf = (saved: ReadonlyMap<string, string>, site: Site): SampleInput[] =>
+    sampleNames(saved, site).map((name) => ({ name, input: saved.get(`${name}.in`) ?? '', expected: saved.get(`${name}.out`) ?? null }))
 
   async function runSamples(root: string, id: string, file: string | null, stop: AbortController, site: Site): Promise<Result<RunView>> {
     const { focus, problem, layout } = await press(root, id, site)
@@ -388,7 +392,9 @@ export function createService(d: ServiceDeps): Service {
     if (site === 'programmers' && language === 'c') throw new Refused('failed', 'C는 프로그래머스 로컬 실행을 지원하지 않습니다.')
     if (file !== null && plan.path === file) await remember(fileKey(focus.root, id, site), file)
     const of = { root: focus.root, site, id, path: plan.path, savedAt: await files.savedAt(focus.root, layout, plan.path) }
-    const samples = samplesOf(await files.listSamples(focus.root, layout, id))
+    const samples = samplesOf(await files.listSamples(focus.root, layout, id), site)
+    // Samples saved before their folder had a .gitignore get one now; a run goes on without it.
+    await files.keepSamplesOutOfGit(focus.root, layout, id).catch(() => {})
     if (samples.length === 0) throw new Refused('no-samples', site === 'boj' ? '먼저 예제를 가져오거나 붙여넣으세요.' : '먼저 예제를 추가하세요.')
 
     const results: SampleResultView[] = []
@@ -534,9 +540,12 @@ export function createService(d: ServiceDeps): Service {
       })
       const head = id === '' ? '' : `${id}: `
       if (!result.ok) return `${head}${result.message}`
-      const judged = result.value.results.filter((r) => r.status !== 'skipped')
-      if (judged.length === 0) return `${head}비교할 예제가 없습니다.`
-      return `${head}${judged.filter((r) => r.status === 'pass').length}/${judged.length} 통과`
+      // Counted as the panel counts: what ran, with what the time left out said apart.
+      const ran = result.value.results.filter((r) => r.status !== 'skipped' && r.status !== 'not-run')
+      const notRun = result.value.results.filter((r) => r.status === 'not-run').length
+      if (ran.length === 0 && notRun === 0) return `${head}비교할 예제가 없습니다.`
+      const passed = `${ran.filter((r) => r.status === 'pass').length}/${ran.length} 통과`
+      return `${head}${passed}${notRun > 0 ? `, 시간 부족으로 미실행 ${notRun}개` : ''}`
     },
 
     stop: () => running?.stop.abort(),

@@ -37,7 +37,7 @@ const STATUS: Record<SampleResultView['status'], { label: string; tone: Tone }> 
   'not-run': { label: '시간 부족', tone: 'danger' },
 }
 const HINTS: Record<NonNullable<PanelView['hint']>, string> = {
-  none: `${ENABLED_SITES.includes('programmers') ? '백준이나 프로그래머스' : '백준'} 문제 탭을 여세요`,
+  none: `${ENABLED_SITES.map((s) => (s === 'boj' ? '백준' : '프로그래머스')).join('이나 ')} 문제 탭을 여세요`,
   several: '보려는 문제 탭을 앞으로 두세요',
   cli: '탭을 확인하지 못했습니다',
 }

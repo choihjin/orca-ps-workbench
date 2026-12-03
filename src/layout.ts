@@ -105,10 +105,11 @@ export function samplesDir(layout: Layout, id: string): string {
 }
 
 /**
- * Samples are the sites' material, for this computer only: a `.gitignore` of `*` at the top of them keeps them (and itself)
- * out of git, so a solution pushed to a public repository does not carry them. It is the one file of its kind written.
+ * Samples are the sites' material, for this computer only: a `.gitignore` of `*` in each problem's samples folder keeps them
+ * (and itself) out of git, so a solution pushed to a public repository does not carry them. It sits beside the samples, so a
+ * `.gitignore` of the person's further up cannot let them in; it is the one file of its kind written.
  */
-export const samplesIgnorePath = (layout: Layout): string => `${samplesRoot(layout)}/.gitignore`
+export const samplesIgnoreFor = (layout: Layout, id: string): string => `${samplesDir(layout, id)}/.gitignore`
 export const SAMPLES_IGNORE_TEXT = '# PS Workbench: 예제는 문제 사이트의 자료라 git에 올리지 않습니다(이 파일도 함께 빠짐).\n*\n'
 
 /** A file named after the tab's title: BaekjoonHub's, outside its review folder. */
@@ -122,7 +123,6 @@ export function isWritable(layout: Layout, rel: string): boolean {
   const base = layout.base === '' ? [] : layout.base.split('/')
   if (parts.length <= base.length || base.some((part, i) => parts[i] !== part)) return false
   const rest = parts.slice(base.length)
-  if (rel === samplesIgnorePath(layout)) return true
   const site = siteOf(layout)
   const id = (s: string | undefined): boolean => isProblemIdOf(site, s ?? '')
   const codeFile = (name: string | undefined): boolean => {
@@ -130,7 +130,8 @@ export function isWritable(layout: Layout, rel: string): boolean {
     const dot = n.lastIndexOf('.')
     return dot > 0 && id(n.slice(0, dot)) && languageOfPath(n) !== null
   }
-  const sample = (s: string | undefined): boolean => SAMPLE_NAME.test(s ?? '')
+  // A sample, or the .gitignore beside them.
+  const sample = (s: string | undefined): boolean => SAMPLE_NAME.test(s ?? '') || s === '.gitignore'
   if (layout.kind === 'hub') {
     // <marker>/<group>/<id>. <title>/<code file>; the group is any name, as BaekjoonHub's may be.
     if (rest[0] === markerOf(site)) {

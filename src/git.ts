@@ -14,7 +14,8 @@ const GIT_TIMEOUT_MS = 5_000
 export async function committedCodeExists(exec: ExecFile, git: string | null, dir: string, id: string, site: Site = 'boj'): Promise<boolean | null> {
   const marker = markerOf(site)
   if (git === null) return false
-  const run = (...args: string[]) => exec(git, ['-C', dir, ...args], { timeoutMs: GIT_TIMEOUT_MS })
+  // A partial clone would fetch what it lacks from its remote: this asks the local history only.
+  const run = (...args: string[]) => exec(git, ['-C', dir, ...args], { timeoutMs: GIT_TIMEOUT_MS, env: { GIT_NO_LAZY_FETCH: '1' } })
   try {
     const inside = await run('rev-parse', '--is-inside-work-tree')
     if (inside.code === TIMED_OUT_CODE) return null

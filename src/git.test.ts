@@ -81,3 +81,10 @@ test('Programmers solutions are looked for under 프로그래머스, in any leve
   await committedCodeExists(exec, GIT, '/root', '1', 'programmers')
   assert.deepEqual(calls[2]!.args.slice(-2), ['--', '프로그래머스'])
 })
+
+test('git is told not to fetch what a partial clone lacks', async () => {
+  const seen: unknown[] = []
+  const exec: ExecFile = async (_file, _args, o) => { seen.push(o.env); return { code: 0, stdout: 'true\n', stderr: '' } }
+  await committedCodeExists(exec, GIT, '/root', '1')
+  assert.ok(seen.length === 3 && seen.every((e) => (e as Record<string, string> | undefined)?.GIT_NO_LAZY_FETCH === '1'), JSON.stringify(seen))
+})

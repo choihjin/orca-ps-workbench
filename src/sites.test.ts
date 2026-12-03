@@ -29,3 +29,8 @@ test('only the public coding-test practice (course 30) is a Programmers problem'
   }
   assert.equal(titleOfProgrammers('파이썬 입문 - 변수 | 프로그래머스 스쿨'), null)
 })
+
+test('an address with a user or a password is not a problem', () => {
+  assert.equal(siteOfUrl('https://:pw@school.programmers.co.kr/learn/courses/30/lessons/1'), null)
+  assert.equal(siteOfUrl('https://u:pw@www.acmicpc.net/problem/1000'), null)
+})

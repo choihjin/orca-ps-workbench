@@ -57,7 +57,7 @@ BOJ 이용 규칙 때문에 이 흐름 중 **자동 제출과 결과 자동 표�
 | 편집기 열기 | `editor.open {workspaceId, path}`, 권한 `workspace:write` |
 | 작업 공간 조회 | `workspace.readContext`, `workspace.list`(경로 포함), 권한 `workspace:read` |
 | 클립보드 | 패널·워커 API에 없음 |
-| CLI 위치 | orca-docker의 `resolveOrcaCliPath`와 같은 방식 (`ORCA_CLI_COMMAND` → 앱에 든 CLI → `orca`) |
+| CLI 위치 | 다른 Orca 플러그인의 CLI 찾기와 같은 방식 (`ORCA_CLI_COMMAND` → 앱에 든 CLI → `orca`) |
 
 패널이 사이트에서 읽는 것은 **탭의 주소와 제목뿐**이다.
 

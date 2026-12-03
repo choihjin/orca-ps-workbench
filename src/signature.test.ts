@@ -16,26 +16,26 @@ const error = (language: 'cpp' | 'java', source: string): { error: string; line?
   return r
 }
 
-// The starter code the user gave for "기차 선로" (2026-11-27).
+// Starter code of the shape the site gives (made up here: a function of a 2D grid of cells).
 const CPP_STARTER = `#include <string>
 #include <vector>
 
 using namespace std;
 
-int solution(vector<vector<int>> grid) {
+int solution(vector<vector<int>> cells) {
     int answer = 0;
     return answer;
 }`
 const JAVA_STARTER = `class Solution {
-    public int solution(int[][] grid) {
+    public int solution(int[][] cells) {
         int answer = 0;
         return answer;
     }
 }`
 
 test('the starter code of each language', () => {
-  assert.deepEqual(sig('cpp', CPP_STARTER), { params: [{ name: 'grid', type: arr(arr(int)) }], returns: int })
-  assert.deepEqual(sig('java', JAVA_STARTER), { params: [{ name: 'grid', type: arr(arr(int)) }], returns: int })
+  assert.deepEqual(sig('cpp', CPP_STARTER), { params: [{ name: 'cells', type: arr(arr(int)) }], returns: int })
+  assert.deepEqual(sig('java', JAVA_STARTER), { params: [{ name: 'cells', type: arr(arr(int)) }], returns: int })
 })
 
 test('C++ shapes', () => {
@@ -65,9 +65,9 @@ test('Java shapes', () => {
 
 test('solution in comments and strings is not the function', () => {
   const cpp = `// int solution(pair<int,int> p) {}\n/* string solution(map<int,int> m) { */\nconst char* s = "int solution(float f) {";\n${CPP_STARTER}`
-  assert.deepEqual(sig('cpp', cpp).params.map((p) => p.name), ['grid'])
-  const java = `// solution(List<Integer> x) {\nclass Solution {\n  String t = "int solution(Integer x) {";\n  char q = '"';\n  public int solution(int[][] grid) { return 0; }\n}`
-  assert.deepEqual(sig('java', java).params.map((p) => p.name), ['grid'])
+  assert.deepEqual(sig('cpp', cpp).params.map((p) => p.name), ['cells'])
+  const java = `// solution(List<Integer> x) {\nclass Solution {\n  String t = "int solution(Integer x) {";\n  char q = '"';\n  public int solution(int[][] cells) { return 0; }\n}`
+  assert.deepEqual(sig('java', java).params.map((p) => p.name), ['cells'])
 })
 
 test('calls and declarations without a body are not the function', () => {
@@ -107,8 +107,8 @@ test('a new file names its source for when the solution is published', () => {
   assert.equal(placeholderFor('python'), `# ${SOURCE_TEXT}\n# ${PLACEHOLDER_TEXT}\n`)
   assert.ok(SOURCE_TEXT.includes('https://school.programmers.co.kr/learn/challenges') && SOURCE_TEXT.includes('프로그래머스 코딩 테스트 연습'))
   // The starter code pasted under it still reads as its shape.
-  assert.deepEqual(sig('cpp', `${placeholderFor('cpp')}${CPP_STARTER}`).params.map((p) => p.name), ['grid'])
-  assert.deepEqual(sig('java', `${placeholderFor('java')}${JAVA_STARTER}`).params.map((p) => p.name), ['grid'])
+  assert.deepEqual(sig('cpp', `${placeholderFor('cpp')}${CPP_STARTER}`).params.map((p) => p.name), ['cells'])
+  assert.deepEqual(sig('java', `${placeholderFor('java')}${JAVA_STARTER}`).params.map((p) => p.name), ['cells'])
 })
 
 test('no parameters, unnamed ones, and a solution of another Java class', () => {

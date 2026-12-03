@@ -21,7 +21,7 @@ function siteUrl(raw: string): URL | null {
   } catch {
     return null
   }
-  return url.protocol === 'https:' && url.username === '' && (BOJ_HOSTS.has(url.host) || PROGRAMMERS_HOSTS.has(url.host)) ? url : null
+  return url.protocol === 'https:' && url.username === '' && url.password === '' && (BOJ_HOSTS.has(url.host) || PROGRAMMERS_HOSTS.has(url.host)) ? url : null
 }
 
 /** The site of an address on BOJ or Programmers, problem page or not. */

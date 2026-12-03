@@ -510,7 +510,7 @@ test('the shortcut runs the problem of the tab and answers in a line', () => wor
   outcome: async () => ({ ok: true, results: [result('1', 'pass'), result('2', 'diff'), result('3', 'not-run'), result('u1', 'skipped')] }),
 }, async (w) => {
   await ready(w)
-  assert.equal(await w.service.runShortcut(), '1000: 1/3 통과')
+  assert.equal(await w.service.runShortcut(), '1000: 1/2 통과, 시간 부족으로 미실행 1개') // counted as the panel does
   assert.equal(value(await w.service.current()).run?.results.length, 4)
 }))
 
@@ -966,14 +966,14 @@ test('BaekjoonHub asks for the level once, then makes lv<n>/<id>. <title>/<title
   const made = value(await w.service.solve(w.root, '42748', null, null, null, 'programmers', 1))
   assert.deepEqual([made.path, made.created], [K, true])
   assert.equal(await w.text(K), `// ${SOURCE}\n// ${NOTE}\n`)
-  assert.equal(w.store.get('plevel:42748'), '1')
+  assert.equal(w.store.get('pglevel:42748'), '1')
   const v = value(await w.service.current())
   assert.deepEqual([v.problem?.level, v.source?.path, v.source?.exists], [1, K, true])
   assert.equal(w.evals.length, 0)
 }))
 
 test('a remembered level is used without asking again', () => world({ ...HUB_CONFIG, tabs: [pg('42748')] }, async (w) => {
-  w.store.set('plevel:42748', '3')
+  w.store.set('pglevel:42748', '3')
   assert.equal(value(await w.service.current()).source?.path, K.replace('lv1', 'lv3'))
   assert.equal(value(await w.service.solve(w.root, '42748', null, null, null, 'programmers')).path, K.replace('lv1', 'lv3'))
 }))
@@ -1007,7 +1007,7 @@ test('the same number on two sites stays apart', () => world(HUB_CONFIG, async (
   failure(await w.service.pasteSample(w.root, '1000', '1 2\n', '3\n'), 'problem-changed')
   const made = value(await w.service.solve(w.root, '1000', null, null, null, 'programmers', 2))
   assert.equal(made.path, '프로그래머스/lv2/1000. 천/천.cpp')
-  assert.deepEqual([w.store.get('level:1000'), w.store.get('plevel:1000')], ['8', '2'])
+  assert.deepEqual([w.store.get('level:1000'), w.store.get('pglevel:1000')], ['8', '2'])
   value(await w.service.pasteSample(w.root, '1000', '[1, 2]', '3', 'programmers'))
   assert.deepEqual([await w.text('복습/예제/1000/u1.in'), await w.text('복습/예제/프로그래머스/1000/u1.in')], ['1 2\n', '[[1, 2]]'])
   await w.put(made.path, 'int solution(int a) { return a; }')
@@ -1147,4 +1147,31 @@ test('a site that is turned off is not followed, remembered or worked on', () =>
   // BOJ is as it was.
   w.tabs = [pg('42748', { active: false }), tab('1000')]
   assert.deepEqual(value(await w.service.current()).problem, { site: 'boj', id: '1000', title: 'A+B', level: null })
+}))
+
+test('a run keeps samples saved before out of git too', () => world({}, async (w) => {
+  await w.put('복습/1000.cpp', 'code')
+  await w.put('복습/예제/1000/1.in', 'x')
+  await w.put('복습/예제/1000/1.out', 'y')
+  value(await w.service.run(w.root, '1000', null, signal))
+  assert.ok((await w.text('복습/예제/1000/.gitignore')).includes('*'))
+}))
+
+test('Programmers uses only samples put in by hand and a level picked by hand', () => world({ ...HUB_CONFIG, tabs: [pg('42748')] }, async (w) => {
+  // What a build that read pages could have left: samples named as fetched ones, and a level under the old key.
+  await w.put('복습/예제/프로그래머스/42748/1.in', '[[9]]')
+  await w.put('복습/예제/프로그래머스/42748/1.out', '9')
+  await w.put('복습/예제/프로그래머스/42748/u1.in', '[[1]]')
+  await w.put('복습/예제/프로그래머스/42748/u1.out', '1')
+  w.store.set('plevel:42748', '3')
+  const v = value(await w.service.current())
+  assert.deepEqual([v.samples.map((s) => s.name), v.problem?.level, v.source?.needsTier], [['u1'], null, true])
+  failure(await w.service.solve(w.root, '42748', null, null, null, 'programmers'), 'level-required')
+  await w.put('복습/프로그래머스/42748.cpp', 'int solution(vector<int> a) { return 0; }')
+  value(await w.service.run(w.root, '42748', null, signal, 'programmers'))
+  assert.deepEqual(w.fnRuns[0]!.samples.map((s) => s.name), ['u1'])
+}))
+
+test('the hint names only the sites followed', () => world({ sites: ['programmers'], tabs: [] }, async (w) => {
+  assert.equal(await w.service.runShortcut(), '프로그래머스 문제 탭을 여세요.')
 }))

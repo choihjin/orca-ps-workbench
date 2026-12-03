@@ -35,7 +35,7 @@ It follows an open Programmers coding-test practice problem tab (`school.program
 
 ## When you publish a solution
 
-Programmers asks that a published solution be for non-commercial, non-profit use only and name its source: "프로그래머스 코딩 테스트 연습, https://school.programmers.co.kr/learn/challenges". Keep the source line at the top of each new file. The samples stay out of git through the samples folder's `.gitignore`.
+Programmers asks that a published solution be for non-commercial, non-profit use only and name its source: "프로그래머스 코딩 테스트 연습, https://school.programmers.co.kr/learn/challenges". Keep the source line at the top of each new file. The samples stay out of git through each problem samples folder's `.gitignore`.
 
 ## What it reads of a page
 

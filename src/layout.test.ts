@@ -1,6 +1,6 @@
 import { assert, test } from 'orca/testing'
 import { languageById } from './languages'
-import { isWritable, type Layout, LAYOUT_SETTINGS, newFilePath, normalizeBase, needsTitle, resolveLayout, reviewCandidates, reviewPath, samplesDir, SAMPLES_IGNORE_TEXT, samplesIgnorePath, SIMPLE_BASE, SIMPLE_SAMPLES } from './layout'
+import { isWritable, type Layout, LAYOUT_SETTINGS, newFilePath, normalizeBase, needsTitle, resolveLayout, reviewCandidates, reviewPath, samplesDir, SAMPLES_IGNORE_TEXT, samplesIgnoreFor, SIMPLE_BASE, SIMPLE_SAMPLES } from './layout'
 
 const cpp = languageById('cpp')
 const python = languageById('python')
@@ -136,12 +136,13 @@ test('a hub problem folder is <group>/<id>. <title>/<code file>', () => {
   for (const no of ['프로그래머스/notes/archive/README.md', '프로그래머스/lv1/12345678. K/K.cpp']) assert.equal(isWritable(PG_HUB, no), false, no)
 })
 
-test('each site writes one .gitignore at the top of its samples, and no other', () => {
-  assert.deepEqual([samplesIgnorePath(HUB), samplesIgnorePath(PG_HUB), samplesIgnorePath(SIMPLE), samplesIgnorePath(PG_SIMPLE), samplesIgnorePath(HUB_ALGO)],
-    ['복습/예제/.gitignore', '복습/예제/프로그래머스/.gitignore', 'boj/samples/.gitignore', 'programmers/samples/.gitignore', 'algo/복습/예제/.gitignore'])
-  for (const [layout, path] of [[HUB, '복습/예제/.gitignore'], [PG_HUB, '복습/예제/프로그래머스/.gitignore'], [SIMPLE, 'boj/samples/.gitignore'], [PG_SIMPLE, 'programmers/samples/.gitignore']] as const) {
+test('a .gitignore goes in each problem\'s samples folder, and nowhere else', () => {
+  assert.deepEqual([samplesIgnoreFor(HUB, '1000'), samplesIgnoreFor(PG_HUB, '42748'), samplesIgnoreFor(SIMPLE, '1000'), samplesIgnoreFor(PG_SIMPLE, '42748'), samplesIgnoreFor(HUB_ALGO, '1')],
+    ['복습/예제/1000/.gitignore', '복습/예제/프로그래머스/42748/.gitignore', 'boj/samples/1000/.gitignore', 'programmers/samples/42748/.gitignore', 'algo/복습/예제/1/.gitignore'])
+  for (const [layout, path] of [[HUB, '복습/예제/1000/.gitignore'], [PG_HUB, '복습/예제/프로그래머스/42748/.gitignore'], [SIMPLE, 'boj/samples/1000/.gitignore'], [PG_SIMPLE, 'programmers/samples/42748/.gitignore']] as const) {
     assert.equal(isWritable(layout, path), true, path)
   }
-  for (const no of ['복습/.gitignore', '복습/예제/1/.gitignore', '복습/예제/프로그래머스/.gitignore', '.gitignore', '백준/.gitignore']) assert.equal(isWritable(HUB, no), false, no)
+  for (const no of ['복습/예제/.gitignore', '복습/.gitignore', '복습/예제/x/.gitignore', '복습/예제/프로그래머스/1/.gitignore', '.gitignore', '백준/.gitignore']) assert.equal(isWritable(HUB, no), false, no)
+  assert.equal(isWritable(SIMPLE, 'boj/samples/.gitignore'), false)
   assert.ok(SAMPLES_IGNORE_TEXT.split('\n').includes('*'))
 })

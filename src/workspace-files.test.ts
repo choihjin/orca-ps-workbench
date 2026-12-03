@@ -197,14 +197,22 @@ test('Programmers files: its problem folder, its review folder and seven-digit s
 
 test('saving samples also keeps them out of git, without touching a .gitignore that is there', () => inRoot(async (root) => {
   await files.saveSamples(root, HUB, '1', [{ name: '1.in', content: 'a' }])
-  assert.equal(await readFile(join(root, '복습/예제/.gitignore'), 'utf8'), SAMPLES_IGNORE_TEXT)
-  await files.saveSamples(root, HUB, '2', [{ name: '1.in', content: 'b' }])
-  assert.deepEqual([...(await files.listSamples(root, HUB, '2'))], [['1.in', 'b']])
+  assert.equal(await readFile(join(root, '복습/예제/1/.gitignore'), 'utf8'), SAMPLES_IGNORE_TEXT)
+  assert.deepEqual([...(await files.listSamples(root, HUB, '1'))], [['1.in', 'a']])
   const mine = '# mine\n'
-  await mkdir(join(root, 'boj/samples'), { recursive: true })
-  await writeFile(join(root, 'boj/samples/.gitignore'), mine)
+  await mkdir(join(root, 'boj/samples/1'), { recursive: true })
+  await writeFile(join(root, 'boj/samples/1/.gitignore'), mine)
   await files.saveSamples(root, SIMPLE, '1', [{ name: '1.in', content: 'c' }])
-  assert.equal(await readFile(join(root, 'boj/samples/.gitignore'), 'utf8'), mine)
+  assert.equal(await readFile(join(root, 'boj/samples/1/.gitignore'), 'utf8'), mine)
+}))
+
+test('samples saved before get their .gitignore on demand, and no folder is made for none', () => inRoot(async (root) => {
+  await mkdir(join(root, '복습/예제/7'), { recursive: true })
+  await writeFile(join(root, '복습/예제/7/1.in'), 'x')
+  await files.keepSamplesOutOfGit(root, HUB, '7')
+  assert.equal(await readFile(join(root, '복습/예제/7/.gitignore'), 'utf8'), SAMPLES_IGNORE_TEXT)
+  await files.keepSamplesOutOfGit(root, HUB, '8')
+  assert.equal((await readdir(join(root, '복습/예제'))).includes('8'), false)
 }))
 
 test('git sees neither the samples nor the .gitignore', () => inRoot(async (root) => {
@@ -214,6 +222,9 @@ test('git sees neither the samples nor the .gitignore', () => inRoot(async (root
   await files.saveSamples(root, HUB, '1000', [{ name: '1.in', content: 'a' }, { name: '1.out', content: 'b' }])
   await files.saveSamples(root, { site: 'programmers', kind: 'hub', base: '', auto: true }, '42748', [{ name: '1.in', content: '[1]' }])
   await files.createExclusive(root, HUB, '복습/1000.cpp', 'code')
+  // A .gitignore of the person's above the samples, that ignores nothing, lets nothing in.
+  await writeFile(join(root, '복습/예제/.gitignore'), '# mine\n')
+  await files.saveSamples(root, HUB, '1001', [{ name: '1.in', content: 'c' }])
   const seen = git('-c', 'core.quotePath=false', 'status', '--porcelain', '--untracked-files=all').stdout.split('\n').filter(Boolean)
-  assert.deepEqual(seen, ['?? 복습/1000.cpp'], seen.join('\n'))
+  assert.deepEqual(seen, ['?? 복습/1000.cpp', '?? 복습/예제/.gitignore'], seen.join('\n'))
 }))

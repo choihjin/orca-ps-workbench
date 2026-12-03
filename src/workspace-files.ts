@@ -3,7 +3,7 @@ import { lstat, mkdir, readdir, readFile, realpath, writeFile } from 'node:fs/pr
 import type { Stats } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { CODE_EXTENSIONS, languageOfPath } from './languages'
-import { HUB_PROBLEMS, hubProblemsDir, isWritable, type Layout, reviewCandidates, SAMPLE_NAME, SAMPLES_IGNORE_TEXT, samplesDir, samplesIgnorePath, under } from './layout'
+import { HUB_PROBLEMS, hubProblemsDir, isWritable, type Layout, reviewCandidates, SAMPLE_NAME, SAMPLES_IGNORE_TEXT, samplesDir, samplesIgnoreFor, under } from './layout'
 import { isSafeName } from './naming'
 import { isProblemIdOf } from './sites'
 
@@ -21,6 +21,8 @@ export type WorkspaceFiles = {
   savedAt(root: string, layout: Layout, rel: string): Promise<number | null>
   listSamples(root: string, layout: Layout, id: string): Promise<Map<string, string>>
   saveSamples(root: string, layout: Layout, id: string, writes: readonly { name: string; content: string }[]): Promise<void>
+  /** Writes the samples folder's `.gitignore` when the folder is there and has none; makes no folder. */
+  keepSamplesOutOfGit(root: string, layout: Layout, id: string): Promise<void>
   /** The absolute path of a code file to run, in a language it can be run as. */
   resolveSource(root: string, layout: Layout, rel: string): Promise<string>
 }
@@ -177,10 +179,17 @@ export function createWorkspaceFiles(): WorkspaceFiles {
         if ((await lstatOrNull(await safePath(root, layout, rel))) !== null) throw new Error(`이미 있는 예제입니다: ${rel}`)
       }
       // Kept out of git before the first sample is there; a .gitignore already in its place is left as it is.
-      await createExclusive(root, layout, samplesIgnorePath(layout), SAMPLES_IGNORE_TEXT)
+      await createExclusive(root, layout, samplesIgnoreFor(layout, id), SAMPLES_IGNORE_TEXT)
       for (const [i, rel] of rels.entries()) {
         if ((await createExclusive(root, layout, rel, writes[i]!.content)) === 'exists') throw new Error(`이미 있는 예제입니다: ${rel}`)
       }
+    },
+
+    async keepSamplesOutOfGit(root, layout, id) {
+      const dir = samplesRel(layout, id)
+      await checkSamplesFolder(root, layout, dir)
+      if ((await lstatOrNull(join(await realpath(root), dir)))?.isDirectory() !== true) return
+      await createExclusive(root, layout, samplesIgnoreFor(layout, id), SAMPLES_IGNORE_TEXT)
     },
 
     async resolveSource(root, layout, rel) {

@@ -115,7 +115,7 @@ export type Service = {
 ### Task 6: 문서와 마지막 확인
 
 - [ ] README 두 개를 새 동작으로(커리큘럼 제거, 티어 읽기, 단축키, 한계), `docs/PLAN.ko.md` 상태 줄
-- [ ] `orca plugin test`·`check`·`validate`, 타입 검사(orca-docker의 `tsc` 읽기만)
+- [ ] `orca plugin test`·`check`·`validate`, 타입 검사(다른 곳에 설치된 `tsc`를 읽기만)
 - [ ] 안전 줄 망가뜨리기 확인(문제 바뀜 거절, 페이지 읽기 조건, 티어 유일성, 경로, 보이지 않을 때 확인)
 - [ ] 새 검토자 최종 검토 → 고침
 - [ ] 사용자 승인 뒤 `dev load`, 단축키 확인과 골랜디 문제 하나
